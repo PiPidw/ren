@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Life Restart Pro - 人生重开模拟器 Pro</title>
+    <style>
+        :root {
+            --macos-bg: #f5f5f7;
+            --macos-card: rgba(255, 255, 255, 0.72);
+            --macos-border: rgba(0, 0, 0, 0.08);
+            --macos-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --macos-blue: #0071e3;
+            --macos-purple: #af52de;
+            --macos-red: #ff3b30;
+            --macos-green: #34c759;
+            --macos-orange: #ff9500;
+            --macos-text: #1d1d1f;
+            --macos-secondary: #86868b;
+            --glass: blur(20px) saturate(180%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            color: var(--macos-text);
+            line-height: 1.47059;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 1024px) {
+            body {
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect fill="%23f5f5f7" width="100%" height="100%"/><rect fill="%23e8e8ed" x="0" y="0" width="100%" height="100%" opacity="0.4"/></svg>');
+                background-attachment: fixed;
+                padding: 40px;
+            }
+            .app-wrapper {
+                max-width: 1200px;
+                margin: 0 auto;
+                background: rgba(255, 255, 255, 0.4);
+                backdrop-filter: var(--glass);
+                border-radius: 24px;
+                border: 1px solid rgba(255, 255, 255, 0.5);
+                box-shadow: var(--macos-shadow);
+                overflow: hidden;
+                min-height: auto;
+                height: calc(100vh - 80px);
+                flex-direction: row;
+            }
+        }
+
+        .sidebar {
+            display: none;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+                width: 280px;
+                background: rgba(255, 255, 255, 0.6);
+                backdrop-filter: var(--glass);
+                border-right: 1px solid var(--macos-border);
+                padding: 32px 24px;
+            }
+            .sidebar-title {
+                font-size: 24px;
+                font-weight: 700;
+                margin-bottom: 8px;
+                letter-spacing: -0.021em;
+            }
+            .sidebar-subtitle {
+                font-size: 13px;
+                color: var(--macos-secondary);
+                margin-bottom: 32px;
+            }
+            .sidebar-mode {
+                background: rgba(0, 0, 0, 0.04);
+                border-radius: 12px;
+                padding: 4px;
+                margin-bottom: 24px;
+                display: flex;
+                gap: 4px;
+            }
+            .sidebar-mode-btn {
+                flex: 1;
+                padding: 8px 12px;
+                border: none;
+                background: transparent;
+                border-radius: 8px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--macos-secondary);
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+            .sidebar-mode-btn.active {
+                background: white;
+                color: var(--macos-text);
+                box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            }
+            .sidebar-mode-btn.abnormal.active {
+                background: var(--macos-purple);
+                color: white;
+            }
+            .sidebar-stats {
+                margin-top: auto;
+                padding-top: 24px;
+                border-top: 1px solid var(--macos-border);
+            }
+            .sidebar-stat {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 12px;
+                font-size: 13px;
+            }
+            .sidebar-stat-value {
+                font-weight: 600;
+                color: var(--macos-blue);
+            }
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        @media (min-width: 1024px) {
+            .main-content {
+                padding: 32px;
+            }
+        }
+
+        .page { 
+            display: none; 
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        @media (min-width: 1024px) {
+            .page {
+                max-width: 100%;
+                padding: 0;
+            }
+        }
+        .page.active { display: block; }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; } 
+        }
+
+        .glass-card {
+            background: var(--macos-card);
+            backdrop-filter: var(--glass);
+            border-radius: 16px;
+            border: 1px solid var(--macos-border);
+            box-shadow: var(--macos-shadow);
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        @media (min-width: 1024px) {
+            .glass-card {
+                border-radius: 20px;
+                margin-bottom: 20px;
+            }
+        }
+
+        .mobile-header {
+            text-align: center;
+            padding: 24px 20px 16px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: var(--glass);
+            border-bottom: 1px solid var(--macos-border);
+            margin: -20px -20px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        @media (min-width: 1024px) {
+            .mobile-header {
+                display: none;
+            }
+        }
+
+        h1 { 
+            font-size: 28px; 
+            font-weight: 700; 
+            margin-bottom: 4px;
+            letter-spacing: -0.021em;
+        }
+
+        .subtitle { 
+            font-size: 15px; 
+            color: var(--macos-secondary); 
+            font-weight: 400;
+        }
+
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .mode-toggle {
+                display: none;
+            }
+        }
+
+        .mode-btn {
+            flex: 1;
+            max-width: 140px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--macos-border);
+            background: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--macos-secondary);
+        }
+
+        .mode-btn.active {
+            background: var(--macos-blue);
+            color: white;
+            border-color: var(--macos-blue);
+            box-shadow: 0 2px 8px rgba(0,113,227,0.3);
+        }
+
+        .mode-btn.abnormal.active {
+            background: var(--macos-purple);
+            border-color: var(--macos-purple);
+            box-shadow: 0 2px 8px rgba(175,82,222,0.3);
+        }
+
+        .notice {
+            text-align: center;
+            padding: 16px;
+            font-size: 15px;
+            color: var(--macos-secondary);
+            margin-bottom: 16px;
+        }
+
+        .notice .count {
+            color: var(--macos-blue);
+            font-size: 24px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .list-group {
+            composes: glass-card;
+            margin: 0 0 16px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        @media (min-width: 1024px) {
+            .list-group {
+                margin: 0 0 20px;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 1px;
+                background: var(--macos-border);
+                border: none;
+                max-height: 50vh;
+            }
+        }
+
+        .list-item {
+            padding: 16px 20px;
+            background: var(--macos-card);
+            border-bottom: 1px solid var(--macos-border);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        @media (min-width: 1024px) {
+            .list-item {
+                border-bottom: none;
+                border-radius: 0;
+                padding: 20px;
+            }
+            .list-item:hover {
+                background: rgba(255, 255, 255, 0.9);
+            }
+        }
+
+        .list-item:last-child { border-bottom: none; }
+
+        .list-item.selected { 
+            background: rgba(0, 113, 227, 0.08);
+            position: relative;
+        }
+
+        .list-item.selected::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--macos-blue);
+        }
+
+        .item-info { flex: 1; }
+        .item-title { 
+            font-size: 16px; 
+            font-weight: 600; 
+            margin-bottom: 4px;
+            letter-spacing: -0.011em;
+        }
+        .item-desc { 
+            font-size: 13px; 
+            color: var(--macos-secondary); 
+            line-height: 1.4;
+        }
+
+        .rarity { 
+            font-size: 11px; 
+            padding: 4px 10px; 
+            border-radius: 12px; 
+            font-weight: 600;
+            margin-left: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+        .rarity.legendary { 
+            background: linear-gradient(135deg, #ffd700, #ffb700); 
+            color: #7c5800; 
+        }
+        .rarity.epic { 
+            background: linear-gradient(135deg, #da8cff, #9d5cff); 
+            color: white; 
+        }
+        .rarity.rare { 
+            background: linear-gradient(135deg, #64d2ff, #0a84ff); 
+            color: white; 
+        }
+        .rarity.common { 
+            background: rgba(120, 120, 128, 0.16); 
+            color: var(--macos-secondary); 
+        }
+
+        .attr-section {
+            margin: 0 0 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .attr-section {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+        }
+
+        .attr-card {
+            background: var(--macos-card);
+            backdrop-filter: var(--glass);
+            border-radius: 16px;
+            border: 1px solid var(--macos-border);
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        @media (min-width: 1024px) {
+            .attr-card {
+                margin-bottom: 0;
+                border-radius: 20px;
+                padding: 24px;
+            }
+            .attr-card:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--macos-shadow);
+            }
+        }
+
+        .attr-info { flex: 1; }
+        .attr-label { 
+            font-size: 17px; 
+            font-weight: 600; 
+            margin-bottom: 6px;
+            letter-spacing: -0.011em;
+        }
+        .attr-base { 
+            font-size: 13px; 
+            color: var(--macos-secondary); 
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .attr-base .bonus {
+            color: var(--macos-green);
+            font-weight: 600;
+        }
+        .attr-base .bonus.negative {
+            color: var(--macos-red);
+        }
+        .attr-total {
+            font-size: 11px;
+            color: var(--macos-secondary);
+            margin-top: 4px;
+        }
+
+        .attr-controls { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            background: rgba(120, 120, 128, 0.12);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .attr-btn {
+            width: 32px; 
+            height: 32px;
+            border: none;
+            background: white;
+            border-radius: 10px;
+            font-size: 18px;
+            color: var(--macos-blue);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .attr-btn:hover {
+            background: var(--macos-blue);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .attr-btn:disabled { 
+            color: #c7c7cc; 
+            background: transparent;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .attr-value { 
+            font-size: 22px; 
+            font-weight: 700; 
+            min-width: 36px; 
+            text-align: center; 
+            color: var(--macos-text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .points-info {
+            background: linear-gradient(135deg, var(--macos-blue), #5856d6);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin: 0 0 20px;
+            font-size: 15px;
+            font-weight: 500;
+            box-shadow: 0 4px 16px rgba(0,113,227,0.3);
+        }
+
+        @media (min-width: 1024px) {
+            .points-info {
+                border-radius: 20px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 200px;
+                gap: 8px;
+            }
+        }
+
+        .points-info .num {
+            font-size: 28px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn {
+            width: 100%;
+            margin: 0 0 12px;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--macos-blue);
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,113,227,0.3);
+            transition: all 0.2s;
+        }
+
+        @media (min-width: 1024px) {
+            .btn {
+                width: auto;
+                min-width: 200px;
+                margin: 0;
+                padding: 14px 28px;
+                border-radius: 20px;
+                display: inline-block;
+            }
+            .btn:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0,113,227,0.4);
+            }
+        }
+
+        .btn:active { 
+            transform: scale(0.98); 
+            box-shadow: 0 1px 4px rgba(0,113,227,0.2);
+        }
+
+        .btn:disabled { 
+            background: #c7c7cc; 
+            box-shadow: none; 
+            cursor: not-allowed;
+        }
+
+        .btn.secondary { 
+            background: rgba(120, 120, 128, 0.12);
+            color: var(--macos-blue);
+            box-shadow: none;
+        }
+
+        .btn.secondary:hover {
+            background: rgba(120, 120, 128, 0.2);
+        }
+
+        .btn.abnormal { 
+            background: var(--macos-purple);
+            box-shadow: 0 2px 8px rgba(175,82,222,0.3);
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: var(--glass);
+            border-bottom: 1px solid var(--macos-border);
+            padding: 16px 20px;
+            margin: -20px -20px 20px;
+            display: flex;
+            justify-content: space-around;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        @media (min-width: 1024px) {
+            .status-bar {
+                position: static;
+                margin: 0 0 24px;
+                padding: 20px 32px;
+                border-radius: 20px;
+                background: rgba(255, 255, 255, 0.5);
+            }
+        }
+
+        .stat-item { text-align: center; }
+        .stat-value { 
+            font-size: 20px; 
+            font-weight: 700; 
+            color: var(--macos-blue);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.021em;
+        }
+        .stat-value.abnormal { color: var(--macos-purple); }
+        .stat-label { 
+            font-size: 11px; 
+            color: var(--macos-secondary); 
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .timeline { 
+            padding: 0;
+            max-width: 800px;
+            margin: 0 auto;
+            margin-bottom: 120px;
+        }
+
+        @media (min-width: 1024px) {
+            .timeline {
+                max-width: 100%;
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+                gap: 16px;
+                align-content: start;
+                margin-bottom: 100px;
+            }
+        }
+
+        .timeline-item {
+            background: var(--macos-card);
+            backdrop-filter: var(--glass);
+            border-radius: 16px;
+            border: 1px solid var(--macos-border);
+            padding: 16px;
+            margin-bottom: 12px;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--macos-shadow);
+            transition: transform 0.2s;
+        }
+
+        @media (min-width: 1024px) {
+            .timeline-item {
+                margin-bottom: 0;
+                border-radius: 20px;
+                padding: 20px;
+            }
+            .timeline-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+
+        .timeline-item.abnormal {
+            border-left: 3px solid var(--macos-purple);
+            background: linear-gradient(135deg, rgba(175,82,222,0.05) 0%, var(--macos-card) 100%);
+        }
+
+        .timeline-item.death {
+            border-left: 3px solid var(--macos-red);
+            background: linear-gradient(135deg, rgba(255,59,48,0.05) 0%, var(--macos-card) 100%);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .timeline-age {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--macos-blue);
+            background: rgba(0, 113, 227, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: -0.011em;
+        }
+
+        .timeline-age.abnormal { 
+            color: var(--macos-purple); 
+            background: rgba(175, 82, 222, 0.1);
+        }
+
+        .timeline-age.death {
+            color: var(--macos-red);
+            background: rgba(255, 59, 48, 0.1);
+        }
+
+        .timeline-tag {
+            font-size: 11px;
+            color: var(--macos-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .timeline-text {
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--macos-text);
+            font-weight: 400;
+        }
+
+        .timeline-effect {
+            font-size: 13px;
+            color: var(--macos-green);
+            margin-top: 8px;
+            font-weight: 600;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .timeline-effect.negative { color: var(--macos-red); }
+
+        .control-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: var(--glass);
+            border-top: 1px solid var(--macos-border);
+            padding: 16px 20px;
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            z-index: 100;
+        }
+
+        @media (min-width: 1024px) {
+            .control-bar {
+                position: static;
+                background: transparent;
+                backdrop-filter: none;
+                border-top: none;
+                padding: 24px 0;
+                justify-content: center;
+            }
+        }
+
+        .play-btn {
+            width: 56px; 
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: var(--macos-blue);
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0,113,227,0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .play-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .play-btn:active::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        @media (min-width: 1024px) {
+            .play-btn {
+                width: 64px;
+                height: 64px;
+                font-size: 28px;
+            }
+            .play-btn:hover {
+                transform: scale(1.1);
+                box-shadow: 0 6px 24px rgba(0,113,227,0.4);
+            }
+        }
+
+        .play-btn.abnormal { background: var(--macos-purple); }
+        .play-btn:disabled { 
+            background: #c7c7cc; 
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .speed-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            background: rgba(120, 120, 128, 0.12);
+            border-radius: 12px;
+            font-size: 15px;
+            color: var(--macos-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        @media (min-width: 1024px) {
+            .speed-btn {
+                flex: 0;
+                min-width: 80px;
+                border-radius: 20px;
+            }
+            .speed-btn:hover {
+                background: rgba(120, 120, 128, 0.2);
+            }
+        }
+
+        .speed-btn.active { 
+            background: var(--macos-blue); 
+            color: white; 
+            box-shadow: 0 2px 8px rgba(0,113,227,0.3);
+        }
+
+        .result-card {
+            background: var(--macos-card);
+            backdrop-filter: var(--glass);
+            border-radius: 24px;
+            border: 1px solid var(--macos-border);
+            padding: 40px 30px;
+            text-align: center;
+            margin: 0 0 20px;
+            box-shadow: var(--macos-shadow);
+        }
+
+        @media (min-width: 1024px) {
+            .result-card {
+                max-width: 600px;
+                margin: 0 auto 32px;
+                padding: 60px 40px;
+            }
+        }
+
+        .result-score { 
+            font-size: 72px; 
+            font-weight: 200; 
+            letter-spacing: -0.032em;
+            background: linear-gradient(135deg, var(--macos-text), #434344);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        @media (min-width: 1024px) {
+            .result-score {
+                font-size: 96px;
+            }
+        }
+
+        .result-grade { 
+            font-size: 28px; 
+            color: var(--macos-blue); 
+            font-weight: 700;
+            letter-spacing: -0.021em;
+        }
+
+        .result-grade.abnormal { color: var(--macos-purple); }
+
+        .result-desc { 
+            font-size: 16px; 
+            color: var(--macos-secondary); 
+            margin-top: 16px; 
+            line-height: 1.6;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 0 0 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .result-grid {
+                max-width: 600px;
+                margin: 0 auto 32px;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+            }
+        }
+
+        .result-item {
+            background: var(--macos-card);
+            backdrop-filter: var(--glass);
+            border-radius: 16px;
+            border: 1px solid var(--macos-border);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--macos-shadow);
+        }
+
+        @media (min-width: 1024px) {
+            .result-item {
+                border-radius: 20px;
+                padding: 24px;
+            }
+        }
+
+        .result-value { 
+            font-size: 28px; 
+            font-weight: 700; 
+            color: var(--macos-text);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.021em;
+        }
+
+        .result-value.abnormal { color: var(--macos-purple); }
+
+        .result-label { 
+            font-size: 12px; 
+            color: var(--macos-secondary); 
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 1024px) {
+            .button-group {
+                flex-direction: row;
+                justify-content: center;
+                gap: 16px;
+            }
+        }
+
+        .hidden { display: none !important; }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-title">Life Restart Pro</div>
+        <div class="sidebar-subtitle">人生重开模拟器 Pro</div>
+
+        <div class="sidebar-mode">
+            <button class="sidebar-mode-btn active" onclick="setMode('normal')">正常</button>
+            <button class="sidebar-mode-btn abnormal" onclick="setMode('abnormal')">异常</button>
+        </div>
+
+        <div class="sidebar-stats" id="sidebar-stats" style="display: none;">
+            <div class="sidebar-stat">
+                <span>年龄</span>
+                <span class="sidebar-stat-value" id="sidebar-age">0</span>
+            </div>
+            <div class="sidebar-stat">
+                <span>快乐</span>
+                <span class="sidebar-stat-value" id="sidebar-happy">50</span>
+            </div>
+            <div class="sidebar-stat">
+                <span>财富</span>
+                <span class="sidebar-stat-value" id="sidebar-money">0</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div id="page-talent" class="page active">
+            <div class="mobile-header">
+                <h1>天赋抽卡</h1>
+                <div class="subtitle">选择 3 个天赋，决定你的命运</div>
+            </div>
+
+            <div class="mode-toggle" id="mobile-mode-toggle">
+                <button class="mode-btn active" onclick="setMode('normal')">正常模式</button>
+                <button class="mode-btn abnormal" onclick="setMode('abnormal')">不正常模式</button>
+            </div>
+
+            <div class="notice">
+                <span class="count" id="talent-count">0</span>
+                <div style="font-size: 13px; color: var(--macos-secondary); margin-top: 4px;">已选择 / 3</div>
+            </div>
+
+            <div class="list-group" id="talent-list"></div>
+
+            <div class="button-group">
+                <button class="btn" id="btn-next" onclick="goToAttrs()" disabled>确认选择</button>
+                <button class="btn secondary" onclick="randomTalents()">随机选择</button>
+            </div>
+        </div>
+
+        <div id="page-attr" class="page">
+            <div class="mobile-header">
+                <h1>属性分配</h1>
+                <div class="subtitle">家境决定起点高度，但不直接转化为个人财富</div>
+            </div>
+
+            <div class="points-info">
+                <span class="num" id="points">20</span>
+                <div style="font-size: 13px; opacity: 0.9; margin-top: 4px;">剩余自由分配点数（天赋加成不占用）</div>
+            </div>
+
+            <div class="attr-section" id="attr-list"></div>
+
+            <div class="button-group" style="margin-top: 24px;">
+                <button class="btn" id="btn-start" onclick="startLife()">开始人生</button>
+                <button class="btn secondary" onclick="randomAttrs()">随机分配</button>
+            </div>
+        </div>
+
+        <div id="page-game" class="page" style="padding: 0;">
+            <div class="status-bar" id="status-bar">
+                <div class="stat-item">
+                    <div class="stat-value" id="stat-age">0</div>
+                    <div class="stat-label">Age</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="stat-happy">50</div>
+                    <div class="stat-label">Happy</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="stat-money">0</div>
+                    <div class="stat-label">Money</div>
+                </div>
+                <div class="stat-item hidden" id="san-box">
+                    <div class="stat-value abnormal" id="stat-san">100</div>
+                    <div class="stat-label">SAN</div>
+                </div>
+                <div class="stat-item hidden" id="cult-box">
+                    <div class="stat-value abnormal" id="stat-cult">0</div>
+                    <div class="stat-label">修为</div>
+                </div>
+            </div>
+
+            <div class="timeline" id="timeline"></div>
+
+            <div class="control-bar">
+                <button class="play-btn" id="play-btn" onclick="toggleAuto()">▶</button>
+                <button class="speed-btn active" onclick="setSpeed(1000, this)">1×</button>
+                <button class="speed-btn" onclick="setSpeed(500, this)">2×</button>
+                <button class="speed-btn" onclick="setSpeed(200, this)">5×</button>
+                <button class="speed-btn" onclick="setSpeed(50, this)">MAX</button>
+            </div>
+        </div>
+
+        <div id="page-result" class="page">
+            <div class="result-card">
+                <div class="result-score" id="final-score">0</div>
+                <div class="result-grade" id="final-grade">平凡的一生</div>
+                <div class="result-desc" id="final-desc"></div>
+            </div>
+
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-value" id="res-age">0</div>
+                    <div class="result-label">享年</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value" id="res-happy">0</div>
+                    <div class="result-label">快乐值</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value" id="res-money">0</div>
+                    <div class="result-label">财富(万)</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-value" id="res-achieve">0</div>
+                    <div class="result-label">成就点</div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn" onclick="location.reload()">再次重开</button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+// ==================== 超丰富的天赋数据库 ====================
+
+const talentsNormal = [
+    // 传说级 (Legendary)
+    {name: "天选之子", desc: "受到命运的特别眷顾，全属性提升", rarity: "legendary", effects: {chr: 2, int: 2, str: 2, money: 2, luck: 5}},
+    {name: "爱因斯坦", desc: "大脑开发度远超常人，智力爆表", rarity: "legendary", effects: {int: 10}},
+    {name: "绝世美颜", desc: "拥有惊人的美貌，但身体孱弱", rarity: "legendary", effects: {chr: 10, str: -3}},
+    {name: "钢铁之躯", desc: "身体素质达到人类极限", rarity: "legendary", effects: {str: 10, chr: 2}},
+    {name: "龙傲天", desc: "出生于顶级豪门，自带主角光环", rarity: "legendary", effects: {money: 3, chr: 3, luck: 3}},
+    {name: "永生者", desc: "细胞不会衰老，寿命大幅延长", rarity: "legendary", effects: {str: 5, luck: 2}},
+    {name: "穿越者", desc: "拥有未来的知识碎片", rarity: "legendary", effects: {int: 5, luck: 5}},
+    {name: "天命欧皇", desc: "抽奖必中，逢凶化吉", rarity: "legendary", effects: {luck: 10}},
+
+    // 史诗级 (Epic)
+    {name: "锦鲤转世", desc: "运气总是比别人好一点点", rarity: "epic", effects: {luck: 6}},
+    {name: "艺术大师", desc: "对美有独特的感知，擅长创作", rarity: "epic", effects: {chr: 5, int: 3}},
+    {name: "商业奇才", desc: "天生具有敏锐的商业嗅觉", rarity: "epic", effects: {int: 3, money: 3}},
+    {name: "社交牛逼症", desc: "天生擅长处理人际关系", rarity: "epic", effects: {chr: 6, money: 1}},
+    {name: "学神", desc: "学习效率是常人的三倍", rarity: "epic", effects: {int: 6}},
+    {name: "马拉松冠军", desc: "耐力惊人，身体恢复快", rarity: "epic", effects: {str: 6, chr: 1}},
+    {name: "音乐天才", desc: "绝对音感，乐器一学就会", rarity: "epic", effects: {chr: 4, int: 2}},
+    {name: "编程高手", desc: "逻辑思维极强，代码如飞", rarity: "epic", effects: {int: 5, str: -1}},
+    {name: "美食家", desc: "味蕾敏锐，擅长烹饪", rarity: "epic", effects: {chr: 3, happy: 10}},
+    {name: "语言大师", desc: "精通八国语言", rarity: "epic", effects: {int: 4, chr: 2}},
+
+    // 稀有级 (Rare)
+    {name: "早慧", desc: "比同龄人早熟懂事", rarity: "rare", effects: {int: 4}},
+    {name: "运动健将", desc: "体育成绩总是优秀", rarity: "rare", effects: {str: 4, chr: 1}},
+    {name: "察言观色", desc: "善于读懂他人情绪", rarity: "rare", effects: {chr: 3, int: 1}},
+    {name: "吃苦耐劳", desc: "能承受常人不能承受之苦", rarity: "rare", effects: {str: 3, happy: -5}},
+    {name: "幸运儿", desc: "偶尔会有小幸运", rarity: "rare", effects: {luck: 3}},
+    {name: "富贵人家", desc: "家境殷实，衣食无忧", rarity: "rare", effects: {money: 3}},
+    {name: "免疫强者", desc: "很少生病，抵抗力强", rarity: "rare", effects: {str: 3}},
+    {name: "幽默大师", desc: "总能逗笑身边的人", rarity: "rare", effects: {chr: 4}},
+    {name: "夜猫子", desc: "熬夜不伤身，晚上效率更高", rarity: "rare", effects: {int: 2, str: 1}},
+    {name: "环保主义者", desc: "与自然和谐共处", rarity: "rare", effects: {chr: 2, happy: 5}},
+    {name: "侦探直觉", desc: "善于发现细节和线索", rarity: "rare", effects: {int: 3}},
+    {name: "谈判专家", desc: "讨价还价从无败绩", rarity: "rare", effects: {chr: 2, money: 1}},
+
+    // 普通级 (Common)
+    {name: "石头人", desc: "身体强壮但相貌平平", rarity: "common", effects: {str: 4, chr: -2}},
+    {name: "早产儿", desc: "出生时身体较弱", rarity: "common", effects: {str: -2, int: 2}},
+    {name: "留守儿童", desc: "童年缺少父母陪伴", rarity: "common", effects: {money: -1, int: 2}},
+    {name: "网瘾少年", desc: "沉迷网络，学习分心", rarity: "common", effects: {int: -1, chr: 1}},
+    {name: "吃货", desc: "爱吃但是易胖", rarity: "common", effects: {str: -1, happy: 5}},
+    {name: "路痴", desc: "方向感极差", rarity: "common", effects: {int: -1}},
+    {name: "话痨", desc: "爱说话但有时惹人烦", rarity: "common", effects: {chr: 1, happy: 3}},
+    {name: "洁癖", desc: "过分爱干净", rarity: "common", effects: {chr: 1, str: -1}},
+    {name: "选择困难症", desc: "做决定很慢", rarity: "common", effects: {int: -1, luck: 1}},
+    {name: "老好人", desc: "不懂拒绝他人", rarity: "common", effects: {chr: 2, happy: -3}},
+    {name: "拖延症", desc: "不到最后一刻不行动", rarity: "common", effects: {int: -2, luck: 2}},
+    {name: "强迫症", desc: "凡事追求完美", rarity: "common", effects: {int: 1, happy: -2}},
+    {name: "社恐", desc: "害怕社交场合", rarity: "common", effects: {chr: -2, int: 1}},
+    {name: "月光族", desc: "花钱大手大脚", rarity: "common", effects: {money: -1, happy: 3}},
+    {name: "宅", desc: "喜欢待在家里", rarity: "common", effects: {chr: -1, int: 1}},
+    {name: "倔脾气", desc: "认定的事很难改变", rarity: "common", effects: {str: 1, chr: -1}}
+];
+
+const talentsAbnormal = [
+    // 传说级 (Legendary)
+    {name: "克苏鲁之血", desc: "你体内流淌着古神之血，听到了不该听的声音", rarity: "legendary", effects: {int: 8, san: -50, cult: 20}},
+    {name: "重生者", desc: "你记得前世的全部记忆", rarity: "legendary", effects: {int: 10, san: -20, luck: 5}},
+    {name: "系统绑定", desc: "脑海中有个自称系统的声音", rarity: "legendary", effects: {luck: 8, chr: -2, cult: 10}},
+    {name: "天灵根", desc: "修仙天才，吸收灵气速度极快", rarity: "legendary", effects: {str: 3, cult: 30}},
+    {name: "吸血鬼", desc: "需要吸血维持生命，不老不死", rarity: "legendary", effects: {str: 8, chr: 5, san: -10}},
+    {name: "狼人血脉", desc: "满月时会变身", rarity: "legendary", effects: {str: 10, san: -15}},
+    {name: "时间旅行者", desc: "可以短暂回到过去", rarity: "legendary", effects: {san: -20, luck: 10}},
+    {name: "异能觉醒", desc: "拥有念力移物的能力", rarity: "legendary", effects: {int: 5, str: 5, san: -10}},
+
+    // 史诗级 (Epic)
+    {name: "观测者", desc: "你意识到自己是被操控的角色", rarity: "epic", effects: {san: -40, int: 10}},
+    {name: "替身使者", desc: "背后出现了奇怪的人形替身", rarity: "epic", effects: {str: 8, chr: 2}},
+    {name: "恶魔契约", desc: "与恶魔签订了契约", rarity: "epic", effects: {chr: 5, money: 5, san: -10}},
+    {name: "僵尸体质", desc: "身体僵硬但不会死亡", rarity: "epic", effects: {str: 6, chr: -5, san: -5}},
+    {name: "预言家", desc: "偶尔能梦见未来", rarity: "epic", effects: {int: 5, san: -10}},
+    {name: "德鲁伊", desc: "可以与动物交流", rarity: "epic", effects: {chr: 4, int: 3, cult: 10}},
+    {name: "炼金术士", desc: "掌握物质转换的秘密", rarity: "epic", effects: {int: 6, money: 3}},
+    {name: "亡灵法师", desc: "可以召唤亡灵", rarity: "epic", effects: {int: 5, san: -15, cult: 10}},
+    {name: "幸运恶魔", desc: "用理智换取运气", rarity: "epic", effects: {luck: 8, san: -10}},
+    {name: "寄生兽", desc: "右手有了自己的意识", rarity: "epic", effects: {str: 6, int: 4, san: -20}},
+
+    // 稀有级 (Rare)
+    {name: "阴阳眼", desc: "能看到另一个世界的存在", rarity: "rare", effects: {int: 3, san: -15}},
+    {name: "时间回廊", desc: "偶尔会穿越到平行世界", rarity: "rare", effects: {luck: 4, san: -10}},
+    {name: "SCP-████", desc: "你是异常收容物", rarity: "rare", effects: {str: 5, chr: -3, san: -5}},
+    {name: "念写", desc: "可以将想象投影到现实", rarity: "rare", effects: {int: 4, san: -8}},
+    {name: "通灵感应", desc: "能听到死者的声音", rarity: "rare", effects: {int: 2, san: -12}},
+    {name: "诅咒之子", desc: "给身边人带来厄运", rarity: "rare", effects: {luck: 5, chr: -3, san: -5}},
+    {name: "不死鸟", desc: "死后可以复活一次", rarity: "rare", effects: {str: 3, luck: 3}},
+    {name: "梦境行者", desc: "可以进入他人的梦境", rarity: "rare", effects: {san: -10, chr: 3}},
+    {name: "毒素免疫", desc: "百毒不侵", rarity: "rare", effects: {str: 4}},
+    {name: "磁力操控", desc: "可以吸附金属物品", rarity: "rare", effects: {int: 2, str: 2}},
+    {name: "读心术", desc: "偶尔能读取他人想法", rarity: "rare", effects: {int: 3, san: -8}},
+    {name: "瞬间记忆", desc: "过目不忘但记忆太多会头痛", rarity: "rare", effects: {int: 5, san: -5}},
+
+    // 普通级 (Common)
+    {name: "第四面墙", desc: "你知道自己在被观看", rarity: "common", effects: {san: -15, int: 2}},
+    {name: "模拟市民", desc: "头顶有个绿色的水晶", rarity: "common", effects: {chr: 1, san: -5}},
+    {name: "回档能力", desc: "死亡后可以回到过去", rarity: "common", effects: {luck: 3}},
+    {name: "招灵体质", desc: "容易遇到灵异事件", rarity: "common", effects: {san: -10, luck: 2}},
+    {name: "预知梦", desc: "偶尔做预知梦但记不住", rarity: "common", effects: {san: -5}},
+    {name: "动物之友", desc: "动物喜欢你但有时会过分亲近", rarity: "common", effects: {chr: 2, happy: 3}},
+    {name: "静电体质", desc: "经常触电", rarity: "common", effects: {str: -1, int: 1}},
+    {name: "夜视", desc: "黑暗中看得清楚但畏光", rarity: "common", effects: {str: 1}},
+    {name: "回声定位", desc: "闭眼也能感知周围", rarity: "common", effects: {int: 2}},
+    {name: "快速愈合", desc: "伤口愈合快但会痒", rarity: "common", effects: {str: 2}},
+    {name: "幸运币", desc: "抛硬币总是赢", rarity: "common", effects: {luck: 2}},
+    {name: "鬼压床", desc: "经常被鬼压床", rarity: "common", effects: {san: -8}},
+    {name: "似曾相识", desc: "总感觉经历过正在发生的事", rarity: "common", effects: {san: -5}},
+    {name: "灵魂出窍", desc: "睡觉时灵魂会飘出体外", rarity: "common", effects: {san: -10, cult: 5}},
+    {name: "物品通灵", desc: "能感受到物品的情绪", rarity: "common", effects: {san: -5, chr: 1}},
+    {name: "影子异常", desc: "影子偶尔会自己动", rarity: "common", effects: {san: -8}}
+];
+
+// ==================== 事件系统 ====================
+
+const lifeEvents = {
+    childhood: {
+        events: [
+            {text: "在幼儿园表演节目中获得了掌声", effect: {chr: 1, happy: 5}},
+            {text: "小学数学竞赛获得一等奖", effect: {int: 2, happy: 3}},
+            {text: "被同学欺负，留下了心理阴影", effect: {str: -1, happy: -10, san: -5}},
+            {text: "父母带你去了一次难忘的旅行", effect: {happy: 10, chr: 1}},
+            {text: "养了一只可爱的宠物", effect: {happy: 8}},
+            {text: "沉迷于电子游戏", effect: {int: -1, happy: 5, chr: -1}},
+            {text: "展现出惊人的绘画天赋", effect: {chr: 2, int: 1}},
+            {text: "生了一场大病", effect: {str: -2}},
+            {text: "在学校交到一群好朋友", effect: {chr: 2, happy: 5}},
+            {text: "发现了自己对音乐的热爱", effect: {chr: 1, happy: 3}},
+            {text: "第一次骑自行车摔倒", effect: {str: 1, happy: -2}},
+            {text: "被选中参加电视节目", effect: {chr: 3, happy: 5}}
+        ],
+        special: [
+            {condition: (s) => s.int > 5, text: "跳级进入重点班，成为班里的神童", effect: {int: 3, chr: -1}},
+            {condition: (s) => s.money > 5, text: "进入贵族私立学校，接受精英教育", effect: {chr: 2, int: 2, happy: 5}},
+            {condition: (s) => s.str > 6, text: "被体育老师看中，进入校队训练", effect: {str: 3, chr: 1}},
+            {condition: (s) => s.chr > 7, text: "成为童星，拍摄广告", effect: {chr: 3, money: 20000}},
+            {condition: (s) => s.luck > 5, text: "意外发现宝藏，获得第一桶金", effect: {money: 10000, happy: 10}}
+        ]
+    },
+    adolescence: {
+        events: [
+            {text: "初恋对象向你表白", effect: {chr: 2, happy: 10}},
+            {text: "高考前熬夜复习导致身体垮掉", effect: {str: -2, int: 2, san: -5}},
+            {text: "在网吧通宵被父母抓到", effect: {chr: -1, happy: -5}},
+            {text: "获得全国物理竞赛金牌", effect: {int: 4, happy: 15}},
+            {text: "因为叛逆期和父母大吵一架", effect: {happy: -10, san: -3}},
+            {text: "学会了弹吉他，在班级晚会上表演", effect: {chr: 3, happy: 8}},
+            {text: "沉迷于网络小说，成绩下滑", effect: {int: -2, happy: 5}},
+            {text: "参加了志愿者活动，帮助了孤寡老人", effect: {chr: 2, happy: 5, san: 5}},
+            {text: "被校园霸凌，一度想要退学", effect: {str: -2, chr: -2, san: -10, happy: -15}},
+            {text: "凭借出色的外表成为校花/校草", effect: {chr: 4, happy: 10}},
+            {text: "暗恋一个人三年不敢表白", effect: {happy: -5, san: 3}},
+            {text: "创立了自己的社团", effect: {chr: 2, int: 1, happy: 5}},
+            {text: "出国留学交换", effect: {int: 2, chr: 2, money: -10000}}
+        ],
+        special: [
+            {condition: (s) => s.chr > 7, text: "收到多封情书，成为校园风云人物", effect: {chr: 3, happy: 10}},
+            {condition: (s) => s.int > 7, text: "保送清华北大，成为学校传奇", effect: {int: 3, happy: 20}},
+            {condition: (s) => s.str < 3, text: "体育考试不及格，被同学嘲笑", effect: {str: -1, chr: -2, happy: -5}},
+            {condition: (s) => s.money < 0, text: "因为家境贫寒辍学打工", effect: {money: 5000, int: -2, happy: -10}},
+            {condition: (s) => s.luck > 6, text: "彩票中奖，解决学费问题", effect: {money: 50000, happy: 15}},
+            {condition: (s) => s.cult > 0, text: "在旧书摊发现修仙秘籍", effect: {cult: 10, int: 2}}
+        ]
+    },
+    youth: {
+        events: [
+            {text: "考入理想的大学", effect: {int: 2, happy: 10, chr: 1}},
+            {text: "第一次面试失败，备受打击", effect: {san: -5, happy: -5}},
+            {text: "在工作中遇到贵人提携", effect: {money: 20000, chr: 2, happy: 5}},
+            {text: "创业失败，欠下巨额债务", effect: {money: -50000, san: -10, happy: -15}},
+            {text: "和恋人步入婚姻殿堂", effect: {happy: 20, chr: 2, money: -30000}},
+            {text: "独自前往大城市打拼", effect: {str: 2, money: 10000, san: -3}},
+            {text: "买彩票中了大奖", effect: {money: 100000, happy: 15, luck: 2}},
+            {text: "遭遇电信诈骗", effect: {money: -20000, san: -5, happy: -10}},
+            {text: "升职加薪，成为部门主管", effect: {money: 50000, int: 2, happy: 10}},
+            {text: "遭遇车祸重伤", effect: {str: -5, money: -30000, happy: -20}},
+            {text: "在社交网络上走红", effect: {chr: 4, money: 20000, happy: 8}},
+            {text: "沉迷赌博输掉积蓄", effect: {money: -40000, san: -8, happy: -15}},
+            {text: "出国留学深造", effect: {int: 3, money: -50000, chr: 2}},
+            {text: "创业成功公司上市", effect: {money: 200000, happy: 20}},
+            {text: "遭遇职场PUA", effect: {san: -10, happy: -10}},
+            {text: "买了第一套房", effect: {money: -100000, happy: 15}}
+        ],
+        special: [
+            {condition: (s) => s.int > 8, text: "研发出改变世界的专利技术", effect: {money: 200000, int: 3, happy: 20}},
+            {condition: (s) => s.chr > 8, text: "成为网红主播，月入百万", effect: {money: 100000, chr: 3, happy: 10}},
+            {condition: (s) => s.str > 8, text: "参加马拉松获得冠军", effect: {str: 3, chr: 2, money: 50000}},
+            {condition: (s) => s.cult > 0, text: "在深山中发现修仙洞府", effect: {cult: 20, san: -5}},
+            {condition: (s) => s.san < 30, text: "精神崩溃，进入精神病院", effect: {san: -20, chr: -5, money: -20000}},
+            {condition: (s) => s.luck > 8, text: "意外继承远方亲戚遗产", effect: {money: 300000, happy: 20}},
+            {condition: (s) => s.money > 8, text: "投资失败但家里有钱兜底", effect: {money: -50000, happy: -5}}
+        ]
+    },
+    middle: {
+        events: [
+            {text: "孩子出生，体会到为人父母的喜悦", effect: {happy: 15, money: -20000}},
+            {text: "父母生病，花光积蓄治疗", effect: {money: -80000, happy: -10, san: -5}},
+            {text: "职场中年危机，被公司裁员", effect: {money: -30000, happy: -15, san: -8}},
+            {text: "投资股票大赚一笔", effect: {money: 150000, happy: 10}},
+            {text: "投资失败，血本无归", effect: {money: -100000, happy: -12}},
+            {text: "参加同学会，感叹人生无常", effect: {san: -3, happy: -5}},
+            {text: "发现配偶出轨，选择离婚", effect: {happy: -25, chr: -3, money: -50000}},
+            {text: "考取了职业证书，转行成功", effect: {int: 2, money: 30000, happy: 8}},
+            {text: "购买了自己的第一套房子", effect: {money: -200000, happy: 10}},
+            {text: "遭遇中年发福", effect: {str: -2, chr: -2}},
+            {text: "孩子考上重点大学", effect: {happy: 20, int: 1}},
+            {text: "公司上市，作为元老获得股份", effect: {money: 500000, happy: 25}},
+            {text: "遭遇中年失业", effect: {money: -20000, happy: -20}},
+            {text: "开始健身，身材恢复", effect: {str: 3, chr: 2, happy: 5}},
+            {text: "孩子出国留学", effect: {money: -30000, happy: 10}}
+        ],
+        special: [
+            {condition: (s) => s.money > 10, text: "成为上市公司CEO", effect: {money: 300000, chr: 3, happy: 15}},
+            {condition: (s) => s.cult > 50, text: "突破筑基期，寿命延长百年", effect: {str: 5, san: -10, cult: 30}},
+            {condition: (s) => s.happy < 20, text: "患上抑郁症，开始长期治疗", effect: {san: -15, money: -30000}},
+            {condition: (s) => s.str < 3, text: "积劳成疾，被诊断出绝症", effect: {str: -5, san: -10, happy: -20}},
+            {condition: (s) => s.int > 10, text: "获得诺贝尔奖提名", effect: {money: 100000, happy: 25, chr: 3}},
+            {condition: (s) => s.chr > 10, text: "成为选美评委", effect: {chr: 2, happy: 10, money: 50000}}
+        ]
+    },
+    elderly: {
+        events: [
+            {text: "退休在家，开始养花种草", effect: {happy: 8, str: -1}},
+            {text: "孙子出生，享受天伦之乐", effect: {happy: 15, chr: 1}},
+            {text: "老同事聚会，忆往昔峥嵘岁月", effect: {happy: 5}},
+            {text: "体检发现多种慢性病", effect: {str: -3, san: -5}},
+            {text: "老伴先走一步，独自生活", effect: {happy: -20, san: -10}},
+            {text: "被骗入传销组织，损失养老金", effect: {money: -100000, happy: -15, san: -8}},
+            {text: "出版了自己的回忆录", effect: {chr: 2, money: 20000, happy: 10}},
+            {text: "参加老年大学，学习新技能", effect: {int: 1, happy: 8}},
+            {text: "意外跌倒导致骨折", effect: {str: -4, money: -20000}},
+            {text: "中了老年福利彩票", effect: {money: 50000, happy: 12}},
+            {text: "环游世界", effect: {happy: 15, money: -100000}},
+            {text: "做公益捐款", effect: {happy: 10, money: -50000, chr: 2}},
+            {text: "被骗买保健品", effect: {money: -30000, happy: -5}},
+            {text: "学会用智能手机", effect: {int: 1, happy: 5}},
+            {text: "见证曾孙出生", effect: {happy: 25}}
+        ],
+        special: [
+            {condition: (s) => s.money > 20, text: "建立慈善基金会，名垂青史", effect: {chr: 5, happy: 20}},
+            {condition: (s) => s.cult > 100, text: "渡劫飞升，脱离凡尘", effect: {str: 10, san: -20}},
+            {condition: (s) => s.str < 2, text: "卧床不起，需要护工照顾", effect: {happy: -15, money: -50000}},
+            {condition: (s) => s.chr > 8, text: "被评选为社区道德模范", effect: {chr: 3, happy: 15}},
+            {condition: (s) => s.int > 12, text: "90岁获得博士学位", effect: {int: 2, happy: 20}},
+            {condition: (s) => s.luck > 8, text: "百岁还能中彩票", effect: {money: 200000, happy: 15}}
+        ]
+    }
+};
+
+const abnormalEvents = {
+    childhood: [
+        {text: "你发现自己能听到别人听不到的声音", effect: {san: -10, int: 2}, requireSan: true},
+        {text: "你的玩具在半夜自己动了", effect: {san: -5, chr: -1}, requireSan: true},
+        {text: "看见镜中的自己眨了眼", effect: {san: -15}, requireSan: true},
+        {text: "被神秘组织盯上，认为你是天选之子", effect: {cult: 5, san: -5}, requireSan: false},
+        {text: "发现自己可以让花朵瞬间绽放", effect: {cult: 3, chr: 1}, requireSan: false},
+        {text: "梦里有人教你古老的语言", effect: {int: 3, san: -5}, requireSan: false}
+    ],
+    adolescence: [
+        {text: "你的影子有了自己的意识", effect: {san: -20, str: 3}, requireSan: true},
+        {text: "在旧书市场买到一本会说话的魔法书", effect: {cult: 15, int: 3}, requireSan: false},
+        {text: "发现学校地下室封印着邪神", effect: {san: -25, cult: 10}, requireSan: true},
+        {text: "时间在你周围随机倒流", effect: {san: -15, luck: 5}, requireSan: true},
+        {text: "同学告诉你TA也是异能者", effect: {chr: 2, cult: 5}, requireSan: false},
+        {text: "发现自己可以暂停时间3秒", effect: {cult: 10, str: 2}, requireSan: false},
+        {text: "被不明生物跟踪", effect: {san: -20}, requireSan: true}
+    ],
+    youth: [
+        {text: "你的血液变成了金色", effect: {str: 5, cult: 20, san: -10}, requireSan: true},
+        {text: "加入了异常事物调查局", effect: {cult: 10, int: 3, san: -5}, requireSan: false},
+        {text: "发现自己可以进入他人的梦境", effect: {san: -20, chr: 5}, requireSan: true},
+        {text: "被古神选中成为容器", effect: {cult: 50, san: -50, str: 10}, requireSan: true},
+        {text: "在夜店遇到了吸血鬼", effect: {chr: 3, san: -10}, requireSan: false},
+        {text: "发现自己的倒影在笑", effect: {san: -25}, requireSan: true},
+        {text: "获得了预知死亡的能力", effect: {san: -30, int: 5}, requireSan: true},
+        {text: "建立了第一个使魔契约", effect: {cult: 15, money: 10000}, requireSan: false}
+    ],
+    middle: [
+        {text: "你的身体停止了衰老", effect: {str: 5, san: -10}, requireSan: false},
+        {text: "建立了第一个跨维度的贸易公司", effect: {money: 500000, san: -15}, requireSan: false},
+        {text: "你的意识分裂成了七个", effect: {san: -30, int: 10}, requireSan: true},
+        {text: "发现世界其实是模拟程序", effect: {san: -40, int: 15}, requireSan: true},
+        {text: "参加了里世界拍卖会", effect: {money: -100000, cult: 20}, requireSan: false},
+        {text: "被其他修仙者挑战", effect: {str: -5, cult: 10}, requireSan: false},
+        {text: "发现了系统漏洞", effect: {san: -20, luck: 10}, requireSan: true}
+    ],
+    elderly: [
+        {text: "你成为了古神的祭司", effect: {cult: 100, san: -30}, requireSan: false},
+        {text: "突破维度限制，看到了宇宙的真相", effect: {san: -50, int: 20}, requireSan: true},
+        {text: "选择成为永恒的观察者", effect: {san: -100, cult: 200}, requireSan: true},
+        {text: "重塑了现实，成为了新世界的神", effect: {str: 50, int: 50, chr: 50, san: -100}, requireSan: true},
+        {text: "将力量传给下一代", effect: {cult: -50, chr: 10, happy: 20}, requireSan: false},
+        {text: "发现了长生不老的副作用", effect: {san: -20, happy: -10}, requireSan: false},
+        {text: "召唤了不可名状之物", effect: {san: -60, cult: 50}, requireSan: true}
+    ]
+};
+
+let state = {
+    mode: 'normal',
+    selectedTalents: [],
+    baseAttrs: {chr: 0, int: 0, str: 0, money: 0},
+    talentBonus: {chr: 0, int: 0, str: 0, money: 0, luck: 0, san: 0, cult: 0},
+    attrs: {chr: 0, int: 0, str: 0, money: 0, luck: 0, san: 100, cult: 0},
+    age: 0,
+    happy: 50,
+    money: 0,
+    achieve: 0,
+    alive: true,
+    auto: false,
+    speed: 1000,
+    timer: null,
+    points: 20,
+    events: [],
+    isPlaying: false
+};
+
+function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.sidebar-mode-btn').forEach(b => b.classList.remove('active'));
+    if (mode === 'abnormal') {
+        event.target.classList.add('active');
+        document.getElementById('play-btn')?.classList.add('abnormal');
+    } else {
+        event.target.classList.add('active');
+        document.getElementById('play-btn')?.classList.remove('abnormal');
+    }
+    renderTalents();
+}
+
+function renderTalents() {
+    const box = document.getElementById('talent-list');
+    box.innerHTML = '';
+    const pool = state.mode === 'normal' ? talentsNormal : talentsAbnormal;
+    // 随机选择15个天赋展示
+    const selected = [...pool].sort(() => Math.random() - 0.5).slice(0, 15);
+
+    selected.forEach((t) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.onclick = () => toggleTalent(t, div);
+        div.innerHTML = `
+            <div class="item-info">
+                <div class="item-title">${t.name}</div>
+                <div class="item-desc">${t.desc}</div>
+            </div>
+            <span class="rarity ${t.rarity}">${t.rarity}</span>
+        `;
+        box.appendChild(div);
+    });
+}
+
+function toggleTalent(t, el) {
+    const idx = state.selectedTalents.indexOf(t);
+    if (idx > -1) {
+        state.selectedTalents.splice(idx, 1);
+        el.classList.remove('selected');
+    } else if (state.selectedTalents.length < 3) {
+        state.selectedTalents.push(t);
+        el.classList.add('selected');
+    }
+    updateCount();
+}
+
+function updateCount() {
+    document.getElementById('talent-count').textContent = state.selectedTalents.length;
+    document.getElementById('btn-next').disabled = state.selectedTalents.length !== 3;
+}
+
+function randomTalents() {
+    document.querySelectorAll('.list-item').forEach(i => i.classList.remove('selected'));
+    state.selectedTalents = [];
+    const pool = state.mode === 'normal' ? talentsNormal : talentsAbnormal;
+    const selected = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+    const items = document.querySelectorAll('.list-item');
+
+    selected.forEach(st => {
+        const idx = Array.from(items).findIndex(item => 
+            item.querySelector('.item-title').textContent === st.name
+        );
+        if (idx !== -1) {
+            items[idx].classList.add('selected');
+            state.selectedTalents.push(st);
+        }
+    });
+    updateCount();
+}
+
+function goToAttrs() {
+    state.talentBonus = {chr: 0, int: 0, str: 0, money: 0, luck: 0, san: 0, cult: 0};
+    state.selectedTalents.forEach(t => {
+        for (let k in t.effects) {
+            if (state.talentBonus[k] !== undefined) {
+                state.talentBonus[k] += t.effects[k];
+            }
+        }
+    });
+
+    state.baseAttrs = {chr: 0, int: 0, str: 0, money: 0};
+    state.points = 20;
+
+    updateTotalAttrs();
+    renderAttrRows();
+
+    if (state.mode === 'abnormal') {
+        document.getElementById('san-box').classList.remove('hidden');
+        document.getElementById('cult-box').classList.remove('hidden');
+    }
+
+    document.getElementById('page-talent').classList.remove('active');
+    setTimeout(() => document.getElementById('page-attr').classList.add('active'), 50);
+}
+
+function updateTotalAttrs() {
+    state.attrs.chr = state.baseAttrs.chr + state.talentBonus.chr;
+    state.attrs.int = state.baseAttrs.int + state.talentBonus.int;
+    state.attrs.str = state.baseAttrs.str + state.talentBonus.str;
+    state.attrs.money = state.baseAttrs.money + state.talentBonus.money;
+    state.attrs.luck = state.talentBonus.luck;
+    state.attrs.san = 100 + state.talentBonus.san;
+    state.attrs.cult = state.talentBonus.cult;
+}
+
+function renderAttrRows() {
+    const container = document.getElementById('attr-list');
+    container.innerHTML = '';
+
+    const attrs = [
+        {key: 'chr', name: '颜值', desc: '影响人缘、恋爱机会'},
+        {key: 'int', name: '智力', desc: '影响学业、事业发展'},
+        {key: 'str', name: '体质', desc: '影响寿命、健康状况'},
+        {key: 'money', name: '家境', desc: '决定起点资源，不直接等于现金'}
+    ];
+
+    attrs.forEach(attr => {
+        const div = document.createElement('div');
+        div.className = 'attr-card';
+
+        const bonus = state.talentBonus[attr.key];
+        let bonusText = '';
+        if (bonus > 0) bonusText = `<span class="bonus">+${bonus} 天赋</span>`;
+        else if (bonus < 0) bonusText = `<span class="bonus negative">${bonus} 天赋</span>`;
+
+        const totalValue = state.baseAttrs[attr.key] + bonus;
+
+        div.innerHTML = `
+            <div class="attr-info">
+                <div class="attr-label">${attr.name}</div>
+                <div class="attr-base">
+                    基础: ${state.baseAttrs[attr.key]} ${bonusText}
+                </div>
+                <div class="attr-total">总值: ${totalValue}</div>
+            </div>
+            <div class="attr-controls">
+                <button class="attr-btn" onclick="changeAttr('${attr.key}', -1)" ${state.baseAttrs[attr.key] <= 0 ? 'disabled' : ''}>−</button>
+                <div class="attr-value">${state.baseAttrs[attr.key]}</div>
+                <button class="attr-btn" onclick="changeAttr('${attr.key}', 1)" ${state.points <= 0 || state.baseAttrs[attr.key] >= 10 ? 'disabled' : ''}>+</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function changeAttr(attr, delta) {
+    if (delta > 0 && state.points > 0 && state.baseAttrs[attr] < 10) {
+        state.baseAttrs[attr]++;
+        state.points--;
+    } else if (delta < 0 && state.baseAttrs[attr] > 0) {
+        state.baseAttrs[attr]--;
+        state.points++;
+    }
+
+    updateTotalAttrs();
+    renderAttrRows();
+    document.getElementById('points').textContent = state.points;
+}
+
+function randomAttrs() {
+    const attrs = ['chr', 'int', 'str', 'money'];
+    state.baseAttrs = {chr: 0, int: 0, str: 0, money: 0};
+    state.points = 20;
+
+    while (state.points > 0) {
+        const a = attrs[Math.floor(Math.random() * attrs.length)];
+        if (state.baseAttrs[a] < 10) {
+            state.baseAttrs[a]++;
+            state.points--;
+        }
+    }
+    updateTotalAttrs();
+    renderAttrRows();
+    document.getElementById('points').textContent = state.points;
+}
+
+function startLife() {
+    state.money = 0;
+
+    if (state.points > 0) {
+        state.attrs.luck += Math.floor(state.points / 2);
+        state.points = 0;
+    }
+
+    const btnStart = document.getElementById('btn-start');
+    if (state.mode === 'abnormal') {
+        btnStart.classList.add('abnormal');
+        document.getElementById('play-btn').classList.add('abnormal');
+    }
+
+    if (window.innerWidth >= 1024) {
+        document.getElementById('sidebar-stats').style.display = 'block';
+    }
+
+    document.getElementById('page-attr').classList.remove('active');
+    setTimeout(() => {
+        document.getElementById('page-game').classList.add('active');
+        addLog(0, `你出生了，家境属性为${state.attrs.money}，这将影响你的成长资源。`, '诞生');
+        setTimeout(() => {
+            const talentNames = state.selectedTalents.map(t => t.name).join('、');
+            addLog(0, `天赋觉醒：${talentNames}`, '天赋');
+        }, 300);
+        updateStatus();
+    }, 50);
+}
+
+function toggleAuto() {
+    const btn = document.getElementById('play-btn');
+    if (state.auto) {
+        clearInterval(state.timer);
+        state.auto = false;
+        btn.textContent = '▶';
+        state.isPlaying = false;
+    } else {
+        if (!state.alive) return;
+        state.auto = true;
+        state.isPlaying = true;
+        btn.textContent = '⏸';
+        nextYear();
+        state.timer = setInterval(() => {
+            if (state.alive) nextYear();
+            else {
+                clearInterval(state.timer);
+                state.auto = false;
+                state.isPlaying = false;
+                btn.textContent = '▶';
+                btn.disabled = true;
+                setTimeout(showResult, 1500);
+            }
+        }, state.speed);
+    }
+}
+
+function setSpeed(s, el) {
+    state.speed = s;
+    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    if (state.auto) {
+        clearInterval(state.timer);
+        state.timer = setInterval(() => {
+            if (state.alive) nextYear();
+            else {
+                clearInterval(state.timer);
+                state.auto = false;
+                state.isPlaying = false;
+                document.getElementById('play-btn').textContent = '▶';
+                document.getElementById('play-btn').disabled = true;
+                setTimeout(showResult, 1500);
+            }
+        }, state.speed);
+    }
+}
+
+function getAgePhase(age) {
+    if (age < 13) return 'childhood';
+    if (age < 19) return 'adolescence';
+    if (age < 31) return 'youth';
+    if (age < 51) return 'middle';
+    return 'elderly';
+}
+
+function nextYear() {
+    state.age++;
+
+    const phase = getAgePhase(state.age);
+    let events = lifeEvents[phase].events;
+    let specialEvents = lifeEvents[phase].special;
+
+    if (state.age === 18) {
+        const allowance = state.attrs.money * 1000;
+        if (allowance > 0) {
+            state.money += allowance;
+            addLog(18, `父母给了上大学的生活费 ${allowance}元`, '经济', [`+${allowance/10000}万 财富`]);
+        }
+    }
+
+    if (state.age >= 22 && state.age <= 60) {
+        const income = (state.attrs.int * 5000) + (state.attrs.money * 2000);
+        state.money += income;
+    }
+
+    if (state.mode === 'abnormal' && abnormalEvents[phase]) {
+        const abnormal = abnormalEvents[phase];
+        if (Math.random() < 0.3) {
+            const validAbnormal = abnormal.filter(e => {
+                if (e.requireSan && state.attrs.san <= 0) return false;
+                return true;
+            });
+            if (validAbnormal.length > 0) {
+                const evt = validAbnormal[Math.floor(Math.random() * validAbnormal.length)];
+                applyEvent(evt, phase, true);
+                updateStatus();
+                checkDeath();
+                return;
+            }
+        }
+    }
+
+    for (let se of specialEvents) {
+        if (se.condition(state.attrs)) {
+            if (Math.random() < 0.3) {
+                applyEvent(se, phase, false, true);
+                updateStatus();
+                checkDeath();
+                return;
+            }
+        }
+    }
+
+    const evt = events[Math.floor(Math.random() * events.length)];
+    applyEvent(evt, phase);
+
+    updateStatus();
+    checkDeath();
+}
+
+function applyEvent(evt, phase, isAbnormal = false, isSpecial = false) {
+    let effects = [];
+    if (evt.effect) {
+        for (let key in evt.effect) {
+            let val = evt.effect[key];
+            if (key === 'money') {
+                state.money += val;
+                if (val !== 0) effects.push(`${val > 0 ? '+' : ''}${val/10000}万 财富`);
+            } else if (key === 'happy') {
+                state.happy += val;
+                if (val !== 0) effects.push(`${val > 0 ? '+' : ''}${val} 快乐`);
+            } else if (key === 'san') {
+                state.attrs.san += val;
+                if (val !== 0) effects.push(`${val > 0 ? '+' : ''}${val} SAN`);
+            } else if (key === 'cult') {
+                state.attrs.cult += val;
+                if (val !== 0) effects.push(`${val > 0 ? '+' : ''}${val} 修为`);
+            } else {
+                state.attrs[key] += val;
+                if (val !== 0) {
+                    const names = {chr: '颜值', int: '智力', str: '体质', luck: '运气'};
+                    effects.push(`${val > 0 ? '+' : ''}${val} ${names[key]}`);
+                }
+            }
+        }
+    }
+
+    const phaseNames = {
+        childhood: '童年',
+        adolescence: '少年',
+        youth: '青年',
+        middle: '中年',
+        elderly: '老年'
+    };
+
+    let tag = phaseNames[phase];
+    if (isAbnormal) tag = '异常';
+    if (isSpecial) tag = '特殊';
+
+    addLog(state.age, evt.text, tag, effects, isAbnormal);
+}
+
+function checkDeath() {
+    let dead = false;
+    let reason = '';
+
+    if (state.attrs.str <= 0) {
+        dead = true;
+        reason = '身体衰竭，离开了人世';
+    } else if (state.attrs.san <= -50) {
+        dead = true;
+        reason = '彻底疯狂，无法继续生存';
+    } else if (state.age > 100 && state.attrs.cult < 50) {
+        dead = true;
+        reason = '寿终正寝';
+    } else if (state.money < -200000) {
+        dead = true;
+        reason = '负债累累，选择结束生命';
+    }
+
+    if (!dead && state.age > 70) {
+        const deathChance = (state.age - 70) * 0.05 + (10 - state.attrs.str) * 0.02;
+        if (Math.random() < deathChance) {
+            dead = true;
+            reason = '安详地离世了';
+        }
+    }
+
+    if (dead) {
+        state.alive = false;
+        setTimeout(() => {
+            addLog(state.age, reason, '死亡', [], true, true);
+            if (state.auto) {
+                clearInterval(state.timer);
+                document.getElementById('play-btn').textContent = '▶';
+                document.getElementById('play-btn').disabled = true;
+                setTimeout(showResult, 1500);
+            }
+        }, 500);
+    }
+}
+
+function addLog(age, text, tag, effects = [], isAbnormal = false, isDeath = false) {
+    const box = document.getElementById('timeline');
+    const div = document.createElement('div');
+    div.className = 'timeline-item';
+    if (isAbnormal) div.classList.add('abnormal');
+    if (isDeath) div.classList.add('death');
+
+    let effectsHtml = '';
+    if (effects && effects.length > 0) {
+        effectsHtml = `<div class="timeline-effect ${effects.some(e => e.includes('-')) ? 'negative' : ''}">${effects.join(', ')}</div>`;
+    }
+
+    div.innerHTML = `
+        <div class="timeline-header">
+            <span class="timeline-age ${isAbnormal ? 'abnormal' : ''} ${isDeath ? 'death' : ''}">${age}岁</span>
+            ${tag ? `<span class="timeline-tag">${tag}</span>` : ''}
+        </div>
+        <div class="timeline-text">${text}</div>
+        ${effectsHtml}
+    `;
+    box.appendChild(div);
+
+    setTimeout(() => {
+        div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }, 100);
+}
+
+function updateStatus() {
+    document.getElementById('stat-age').textContent = state.age;
+    document.getElementById('stat-happy').textContent = state.happy;
+    document.getElementById('stat-money').textContent = (state.money / 10000).toFixed(0) + '万';
+
+    document.getElementById('sidebar-age').textContent = state.age;
+    document.getElementById('sidebar-happy').textContent = state.happy;
+    document.getElementById('sidebar-money').textContent = (state.money / 10000).toFixed(0) + '万';
+
+    if (state.mode === 'abnormal') {
+        document.getElementById('stat-san').textContent = state.attrs.san;
+        document.getElementById('stat-cult').textContent = state.attrs.cult;
+    }
+}
+
+function showResult() {
+    document.getElementById('page-game').classList.remove('active');
+    document.getElementById('page-result').classList.add('active');
+
+    let score = state.age * 10 + state.happy * 2 + state.money / 10000;
+    if (state.mode === 'abnormal') {
+        score += state.attrs.cult * 10 + (100 - state.attrs.san) * 5;
+    }
+
+    document.getElementById('final-score').textContent = Math.floor(score);
+
+    let grade = '平凡的一生';
+    let desc = `你活到了${state.age}岁，度过了一段普通的人生。`;
+
+    if (state.mode === 'abnormal') {
+        if (state.attrs.cult > 200) {
+            grade = '飞升成仙 ★★★★★';
+            desc = '你突破了人类极限，成为了更高维度的存在。';
+        } else if (state.attrs.san < -50) {
+            grade = '彻底疯狂 ★★★★';
+            desc = '你失去了理智，成为了疯狂的化身。';
+        } else if (score > 3000) {
+            grade = '超脱存在 ★★★★★';
+            desc = '你窥探到了世界的真相。';
+        }
+    } else {
+        if (state.money > 1000000) {
+            grade = '富可敌国 ★★★★★';
+            desc = '你积累了巨额财富，成为了商业传奇。';
+        } else if (state.happy > 200) {
+            grade = '幸福人生 ★★★★★';
+            desc = '你一生快乐无忧，是所有人羡慕的对象。';
+        } else if (state.attrs.int > 20) {
+            grade = '绝世天才 ★★★★★';
+            desc = '你的智慧改变了人类文明进程。';
+        } else if (score > 2000) {
+            grade = '传奇人生 ★★★★';
+            desc = '你的一生充满传奇色彩。';
+        } else if (score > 1000) {
+            grade = '精彩人生 ★★★';
+            desc = '你经历了丰富的人生。';
+        }
+    }
+
+    document.getElementById('final-grade').textContent = grade;
+    document.getElementById('final-grade').className = 'result-grade' + (state.mode === 'abnormal' ? ' abnormal' : '');
+    document.getElementById('final-desc').textContent = desc;
+
+    document.getElementById('res-age').textContent = state.age;
+    document.getElementById('res-happy').textContent = state.happy;
+    document.getElementById('res-money').textContent = (state.money / 10000).toFixed(1);
+    document.getElementById('res-achieve').textContent = Math.floor(score / 100);
+}
+
+renderTalents();
+</script>
+
+</body>
+</html>
