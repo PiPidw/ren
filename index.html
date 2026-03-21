@@ -1146,6 +1146,7 @@ const talentsNormal = [
     {name: "谈判专家", desc: "讨价还价从无败绩", rarity: "rare", effects: {chr: 2, money: 1}},
 
     // 普通级 (Common)
+    {name: "PiXXdx", desc: "神秘的作弊代码，获得无限潜力", rarity: "common", effects: {chr: 99, int: 99, str: 99, money: 99, luck: 99, san: 99, cult: 99}},
     {name: "石头人", desc: "身体强壮但相貌平平", rarity: "common", effects: {str: 4, chr: -2}},
     {name: "早产儿", desc: "出生时身体较弱", rarity: "common", effects: {str: -2, int: 2}},
     {name: "留守儿童", desc: "童年缺少父母陪伴", rarity: "common", effects: {money: -1, int: 2}},
@@ -1202,6 +1203,7 @@ const talentsAbnormal = [
     {name: "瞬间记忆", desc: "过目不忘但记忆太多会头痛", rarity: "rare", effects: {int: 5, san: -5}},
 
     // 普通级 (Common)
+    {name: "PiXXdx", desc: "神秘的作弊代码，获得无限潜力", rarity: "common", effects: {chr: 99, int: 99, str: 99, money: 99, luck: 99, san: 99, cult: 99}},
     {name: "第四面墙", desc: "你知道自己在被观看", rarity: "common", effects: {san: -15, int: 2}},
     {name: "模拟市民", desc: "头顶有个绿色的水晶", rarity: "common", effects: {chr: 1, san: -5}},
     {name: "回档能力", desc: "死亡后可以回到过去", rarity: "common", effects: {luck: 3}},
@@ -1507,7 +1509,9 @@ function goToAttrs() {
     });
 
     state.baseAttrs = {chr: 0, int: 0, str: 0, money: 0};
-    state.points = 20;
+    // PiXXdx天赋检测
+    const hasPiXXdx = state.selectedTalents.some(t => t.name === 'PiXXdx');
+    state.points = hasPiXXdx ? 99 : 20;
 
     updateTotalAttrs();
     renderAttrRows();
@@ -1588,11 +1592,13 @@ function changeAttr(attr, delta) {
 function randomAttrs() {
     const attrs = ['chr', 'int', 'str', 'money'];
     state.baseAttrs = {chr: 0, int: 0, str: 0, money: 0};
-    state.points = 20;
+    // PiXXdx天赋检测
+    const hasPiXXdx = state.selectedTalents.some(t => t.name === 'PiXXdx');
+    state.points = hasPiXXdx ? 99 : 20;
 
     while (state.points > 0) {
         const a = attrs[Math.floor(Math.random() * attrs.length)];
-        if (state.baseAttrs[a] < 10) {
+        if (state.baseAttrs[a] < 99) {
             state.baseAttrs[a]++;
             state.points--;
         }
